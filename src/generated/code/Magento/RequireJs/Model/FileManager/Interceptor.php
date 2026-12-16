@@ -44,54 +44,9 @@ class Interceptor extends \Magento\RequireJs\Model\FileManager implements \Magen
     /**
      * {@inheritdoc}
      */
-    public function createRequireJsAsset()
-    {
-        $pluginInfo = $this->pluginList->getNext($this->subjectType, 'createRequireJsAsset');
-        return $pluginInfo ? $this->___callPlugins('createRequireJsAsset', func_get_args(), $pluginInfo) : parent::createRequireJsAsset();
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function createUrlResolverAsset()
-    {
-        $pluginInfo = $this->pluginList->getNext($this->subjectType, 'createUrlResolverAsset');
-        return $pluginInfo ? $this->___callPlugins('createUrlResolverAsset', func_get_args(), $pluginInfo) : parent::createUrlResolverAsset();
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function createRequireJsMapConfigAsset()
-    {
-        $pluginInfo = $this->pluginList->getNext($this->subjectType, 'createRequireJsMapConfigAsset');
-        return $pluginInfo ? $this->___callPlugins('createRequireJsMapConfigAsset', func_get_args(), $pluginInfo) : parent::createRequireJsMapConfigAsset();
-    }
-
-    /**
-     * {@inheritdoc}
-     */
     public function createStaticJsAsset()
     {
         $pluginInfo = $this->pluginList->getNext($this->subjectType, 'createStaticJsAsset');
         return $pluginInfo ? $this->___callPlugins('createStaticJsAsset', func_get_args(), $pluginInfo) : parent::createStaticJsAsset();
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function createBundleJsPool()
-    {
-        $pluginInfo = $this->pluginList->getNext($this->subjectType, 'createBundleJsPool');
-        return $pluginInfo ? $this->___callPlugins('createBundleJsPool', func_get_args(), $pluginInfo) : parent::createBundleJsPool();
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function clearBundleJsPool()
-    {
-        $pluginInfo = $this->pluginList->getNext($this->subjectType, 'clearBundleJsPool');
-        return $pluginInfo ? $this->___callPlugins('clearBundleJsPool', func_get_args(), $pluginInfo) : parent::clearBundleJsPool();
     }
 }

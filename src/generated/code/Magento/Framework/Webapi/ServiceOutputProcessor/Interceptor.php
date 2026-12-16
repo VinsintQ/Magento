@@ -22,13 +22,4 @@ class Interceptor extends \Magento\Framework\Webapi\ServiceOutputProcessor imple
         $pluginInfo = $this->pluginList->getNext($this->subjectType, 'process');
         return $pluginInfo ? $this->___callPlugins('process', func_get_args(), $pluginInfo) : parent::process($data, $serviceClassName, $serviceMethodName);
     }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function convertValue($data, $type)
-    {
-        $pluginInfo = $this->pluginList->getNext($this->subjectType, 'convertValue');
-        return $pluginInfo ? $this->___callPlugins('convertValue', func_get_args(), $pluginInfo) : parent::convertValue($data, $type);
-    }
 }
