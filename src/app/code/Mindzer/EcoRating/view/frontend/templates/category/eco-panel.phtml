@@ -1,0 +1,24 @@
+<?php
+/**
+ * @var \Mindzer\EcoRating\Block\CategoryEcoPanel $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$ratings = $block->getRatings();
+if (!$ratings) {
+    return;
+}
+?>
+<section class="mindzer-eco-panel my-8 p-4 border rounded">
+    <h2 class="text-xl font-semibold mb-3"><?= $escaper->escapeHtml(__('Eco Ratings in this category')) ?></h2>
+    <ul class="grid gap-2">
+        <?php foreach ($ratings as $row): ?>
+            <li>
+                <span class="inline-block w-8 font-bold"><?= $escaper->escapeHtml($row['rating']) ?></span>
+                <span><?= $escaper->escapeHtml($row['name']) ?></span>
+                <?php if ($row['materials']): ?>
+                    <span class="text-sm text-gray-500">(<?= $escaper->escapeHtml($row['materials']) ?>)</span>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</section>

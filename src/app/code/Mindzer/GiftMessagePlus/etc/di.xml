@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Quote\Model\Quote\Item\Processor">
+        <plugin name="mindzer_gift_message_copy_request" type="Mindzer\GiftMessagePlus\Plugin\Quote\ItemProcessorPlugin"/>
+    </type>
+    <type name="Mindzer\GiftMessagePlus\ViewModel\CartGiftSummary">
+        <arguments>
+            <argument name="checkoutSession" xsi:type="object">Magento\Checkout\Model\Session\Proxy</argument>
+            <argument name="config" xsi:type="object">Mindzer\GiftMessagePlus\Model\GiftConfig</argument>
+        </arguments>
+    </type>
+</config>

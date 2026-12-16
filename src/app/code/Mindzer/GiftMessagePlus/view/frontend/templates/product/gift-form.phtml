@@ -1,0 +1,24 @@
+<?php
+
+/** @var \Mindzer\GiftMessagePlus\ViewModel\ProductGiftForm $viewModel */
+$viewModel = $block->getData('view_model');
+if (!$viewModel->isEnabled()) {
+    return;
+}
+?>
+<div class="mindzer-gift-form my-6 p-4 border rounded" id="mindzer-gift-form">
+    <h3 class="text-lg font-semibold mb-2"><?= $escaper->escapeHtml(__('Make it a gift')) ?></h3>
+    <label for="mindzer_gift_message" class="block mb-1">
+        <?= $escaper->escapeHtml(__('Gift message (optional, up to %1 characters)', $viewModel->getMaxLength())) ?>
+    </label>
+    <textarea id="mindzer_gift_message"
+              name="mindzer_gift_message"
+              form="product_addtocart_form"
+              maxlength="<?= (int) $viewModel->getMaxLength() ?>"
+              rows="3"
+              class="form-input w-full"></textarea>
+    <label class="flex items-center gap-2 mt-2">
+        <input type="checkbox" name="mindzer_gift_wrap" value="1" form="product_addtocart_form">
+        <span><?= $escaper->escapeHtml(__('Add gift wrapping (%1 per item)', $viewModel->getFormattedWrapFee())) ?></span>
+    </label>
+</div>

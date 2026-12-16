@@ -1,0 +1,29 @@
+<?php
+/**
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+/** @var \Mindzer\GiftMessagePlus\ViewModel\CartGiftSummary $viewModel */
+$viewModel = $block->getData('view_model');
+$giftItems = $viewModel->getGiftItems();
+if (!$giftItems) {
+    return;
+}
+?>
+<div class="mindzer-cart-gift-summary my-6 p-4 border rounded">
+    <h3 class="text-lg font-semibold mb-2"><?= $escaper->escapeHtml(__('Gift options')) ?></h3>
+    <ul>
+        <?php foreach ($giftItems as $giftItem): ?>
+            <li class="mb-2">
+                <strong><?= $escaper->escapeHtml($giftItem['name']) ?></strong>
+                <?php if ($giftItem['wrap']): ?>
+                    <span>(<?= $escaper->escapeHtml(__('gift wrapped')) ?>)</span>
+                <?php endif; ?>
+                <?php if ($giftItem['message'] !== ''): ?>
+                    <div><?= $escaper->escapeHtml($giftItem['message']) ?></div>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</div>

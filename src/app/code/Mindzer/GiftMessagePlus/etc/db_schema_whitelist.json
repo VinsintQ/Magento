@@ -1,0 +1,14 @@
+{
+    "quote_item": {
+        "column": {
+            "mindzer_gift_message": true,
+            "mindzer_gift_wrap": true
+        }
+    },
+    "sales_order_item": {
+        "column": {
+            "mindzer_gift_message": true,
+            "mindzer_gift_wrap": true
+        }
+    }
+}

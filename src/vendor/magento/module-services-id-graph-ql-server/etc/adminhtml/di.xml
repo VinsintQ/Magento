@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Magento, Inc. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<!--
+ Enforce the Commerce Services Connector ACL resource
+ (Magento_ServicesId::configuration) on every resolver exposed by this
+ module's ds_schema.graphqls.
+
+ The plugin is intentionally bound per concrete resolver class below,
+ NOT to the shared Magento\Framework\GraphQl\Query\ResolverInterface.
+ Binding to the interface would make Magento generate an interceptor
+ for, and run this check on, every GraphQL resolver in the system
+ (including ones completely unrelated to Commerce Services), adding
+ overhead and authorization logic to code paths this module has no
+ business touching. Listing the 7 affected classes here scopes the
+ interceptor/plugin strictly to this module's own resolvers.
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\ServicesIdGraphQlServer\Resolver\Query\CommerceServicesConfig">
+        <plugin name="services_id_require_connector_permission"
+                type="Magento\ServicesIdGraphQlServer\Plugin\RequireConnectorPermission"/>
+    </type>
+    <type name="Magento\ServicesIdGraphQlServer\Resolver\Mutation\SaveCommerceServicesConfig">
+        <plugin name="services_id_require_connector_permission"
+                type="Magento\ServicesIdGraphQlServer\Plugin\RequireConnectorPermission"/>
+    </type>
+    <type name="Magento\ServicesIdGraphQlServer\Resolver\Mutation\ValidateSandboxKeys">
+        <plugin name="services_id_require_connector_permission"
+                type="Magento\ServicesIdGraphQlServer\Plugin\RequireConnectorPermission"/>
+    </type>
+    <type name="Magento\ServicesIdGraphQlServer\Resolver\Mutation\ValidateProductionKeys">
+        <plugin name="services_id_require_connector_permission"
+                type="Magento\ServicesIdGraphQlServer\Plugin\RequireConnectorPermission"/>
+    </type>
+    <type name="Magento\ServicesIdGraphQlServer\Resolver\Mutation\ServicesApiRequest">
+        <plugin name="services_id_require_connector_permission"
+                type="Magento\ServicesIdGraphQlServer\Plugin\RequireConnectorPermission"/>
+    </type>
+    <type name="Magento\ServicesIdGraphQlServer\Resolver\Mutation\ImsRegistration">
+        <plugin name="services_id_require_connector_permission"
+                type="Magento\ServicesIdGraphQlServer\Plugin\RequireConnectorPermission"/>
+    </type>
+    <type name="Magento\ServicesIdGraphQlServer\Resolver\Mutation\ImsReadOrganizations">
+        <plugin name="services_id_require_connector_permission"
+                type="Magento\ServicesIdGraphQlServer\Plugin\RequireConnectorPermission"/>
+    </type>
+</config>

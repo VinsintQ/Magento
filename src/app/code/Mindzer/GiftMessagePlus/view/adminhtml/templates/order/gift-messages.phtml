@@ -1,0 +1,35 @@
+<?php
+/**
+ * @var \Mindzer\GiftMessagePlus\Block\Adminhtml\Order\GiftMessages $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$giftItems = $block->getGiftItems();
+if (!$giftItems) {
+    return;
+}
+?>
+<section class="admin__page-section mindzer-order-gift-messages">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Gift Messages')) ?></span>
+    </div>
+    <div class="admin__page-section-content">
+        <table class="data-table admin__table-primary">
+            <thead>
+            <tr>
+                <th><?= $escaper->escapeHtml(__('Product')) ?></th>
+                <th><?= $escaper->escapeHtml(__('Gift Wrap')) ?></th>
+                <th><?= $escaper->escapeHtml(__('Message')) ?></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($giftItems as $giftItem): ?>
+                <tr>
+                    <td><?= $escaper->escapeHtml($giftItem['name']) ?></td>
+                    <td><?= $escaper->escapeHtml($giftItem['wrap'] ? __('Yes') : __('No')) ?></td>
+                    <td><?= $escaper->escapeHtml($giftItem['message']) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</section>

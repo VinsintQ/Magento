@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright 2013 Adobe
+ * All Rights Reserved.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="before.body.end">
+            
+        </referenceContainer>
+        <referenceBlock name="top.links">
+            
+        </referenceBlock>
+        <referenceContainer name="sidebar.additional">
+            
+        </referenceContainer>
+        <referenceContainer name="after.body.start">
+            
+        </referenceContainer>
+        <block class="Magento\Framework\View\Element\Template" name="head.critical" as="head.critical" template="Magento_Theme::html/container.phtml"/>
+        
+    </body>
+</page>

@@ -1,0 +1,17 @@
+splits:
+  - prefix: "src/Bundle"
+    target: "https://${GH_TOKEN}@github.com/web-token/jwt-bundle.git"
+  - prefix: "src/Library"
+    target: "https://${GH_TOKEN}@github.com/web-token/jwt-library.git"
+  - prefix: "src/Experimental"
+    target: "https://${GH_TOKEN}@github.com/web-token/jwt-experimental.git"
+  - prefix: "src/Unsecured"
+    target: "https://${GH_TOKEN}@github.com/web-token/jwt-unsecured.git"
+  - prefix: "src/Rsa15"
+    target: "https://${GH_TOKEN}@github.com/web-token/jwt-rsa15.git"
+  - prefix: "src/SelectiveDisclosure"
+    target: "https://${GH_TOKEN}@github.com/web-token/jwt-selective-disclosure.git"
+
+origins:
+  - ^\d+\.\d+\.x$
+  - ^\d+\.\d+\.\d+$
