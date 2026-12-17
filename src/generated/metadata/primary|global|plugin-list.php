@@ -14373,7 +14373,7 @@
         0 => 'platform_meta_data_v10',
       ),
     ),
-    'Magento\\Quote\\Model\\Quote\\Item\\Processor_prepareItem___self' => 
+    'Magento\\Quote\\Model\\Quote\\Item\\Processor_prepare___self' => 
     array (
       4 => 
       array (

@@ -138,5 +138,12 @@ return [
     ],
     'install' => [
         'date' => 'Mon, 14 Dec 2026 20:15:36 +0000'
+    ],
+    'db_logger' => [
+        'output' => 'disabled',
+        'log_everything' => 1,
+        'query_time_threshold' => '0.001',
+        'include_stacktrace' => 1,
+        'include_index_check' => 0
     ]
 ];

@@ -17,6 +17,15 @@ class Interceptor extends \Magento\Quote\Model\Quote\Item\Processor implements \
     /**
      * {@inheritdoc}
      */
+    public function prepare(\Magento\Quote\Model\Quote\Item $item, \Magento\Framework\DataObject $request, \Magento\Catalog\Model\Product $candidate): void
+    {
+        $pluginInfo = $this->pluginList->getNext($this->subjectType, 'prepare');
+        $pluginInfo ? $this->___callPlugins('prepare', func_get_args(), $pluginInfo) : parent::prepare($item, $request, $candidate);
+    }
+
+    /**
+     * {@inheritdoc}
+     */
     public function merge(\Magento\Quote\Model\Quote\Item $source, \Magento\Quote\Model\Quote\Item $target): \Magento\Quote\Model\Quote\Item
     {
         $pluginInfo = $this->pluginList->getNext($this->subjectType, 'merge');

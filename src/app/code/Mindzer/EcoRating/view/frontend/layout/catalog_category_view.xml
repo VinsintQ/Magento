@@ -6,7 +6,7 @@
                    name="mindzer.eco.panel"
                    template="Mindzer_EcoRating::category/eco-panel.phtml"
                    after="-"
-                   cacheable="false"/>
+                  />
         </referenceContainer>
     </body>
 </page>

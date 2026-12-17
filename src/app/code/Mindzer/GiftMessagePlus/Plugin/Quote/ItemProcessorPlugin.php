@@ -27,7 +27,7 @@ class ItemProcessorPlugin
      * @param Product $candidate
      * @return mixed
      */
-    public function afterPrepareItem(
+    public function afterPrepare(
         Processor $subject,
         $result,
         Item $item,
