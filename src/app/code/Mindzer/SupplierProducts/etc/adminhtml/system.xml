@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="mindzer" translate="label" sortOrder="300">
+            <label>Mindzer</label>
+        </tab>
+        <section id="mindzer_supplier_products" translate="label" sortOrder="30"
+                 showInDefault="1" showInWebsite="1" showInStore="1">
+            <class>separator-top</class>
+            <label>Supplier Products</label>
+            <tab>mindzer</tab>
+            <resource>Mindzer_SupplierProducts::config</resource>
+
+            <group id="api" translate="label comment" sortOrder="10" showInDefault="1">
+                <label>Supplier API</label>
+                <comment>Saving this section clears the cached supplier products, so the next page view or cron run fetches them again.</comment>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="api_url" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>API URL</label>
+                    <comment>Full URL of the products endpoint, e.g. https://supplier-api.mindzerdev.click/v1/products</comment>
+                    <validate>required-entry validate-url</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="token" translate="label" type="obscure" sortOrder="30" showInDefault="1">
+                    <label>Token</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="private_key" translate="label" type="obscure" sortOrder="40" showInDefault="1">
+                    <label>Private Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="token_header" translate="label comment" type="text" sortOrder="50" showInDefault="1">
+                    <label>Token Header Name</label>
+                    <comment>HTTP header the token is sent in.</comment>
+                    <validate>required-entry</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="private_key_header" translate="label comment" type="text" sortOrder="60" showInDefault="1">
+                    <label>Private Key Header Name</label>
+                    <comment>HTTP header the private key is sent in.</comment>
+                    <validate>required-entry</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="timeout" translate="label comment" type="text" sortOrder="70" showInDefault="1">
+                    <label>Request Timeout (seconds)</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="cache_lifetime" translate="label comment" type="text" sortOrder="80" showInDefault="1">
+                    <label>Cache Lifetime (seconds)</label>
+                    <comment>How long fetched products are reused before the API is called again. A cron job refreshes them every 15 minutes.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+            </group>
+
+            <group id="display" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Storefront</label>
+                <field id="title" translate="label" type="text" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Block Title</label>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

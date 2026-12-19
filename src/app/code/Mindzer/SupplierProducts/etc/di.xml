@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+
+    <!-- Dedicated log file: var/log/mindzer_supplier_products.log -->
+    <virtualType name="Mindzer\SupplierProducts\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/mindzer_supplier_products.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Mindzer\SupplierProducts\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">mindzer_supplier_products</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="file" xsi:type="object">Mindzer\SupplierProducts\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <type name="Mindzer\SupplierProducts\Model\ProductProvider">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mindzer\SupplierProducts\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mindzer\SupplierProducts\Cron\RefreshProducts">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mindzer\SupplierProducts\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mindzer\SupplierProducts\ViewModel\SupplierProducts">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mindzer\SupplierProducts\Logger</argument>
+        </arguments>
+    </type>
+
+    <!-- CLI: bin/magento mindzer:supplier-products:fetch -->
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="mindzer_supplier_products_fetch" xsi:type="object">Mindzer\SupplierProducts\Console\Command\FetchCommand</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Mindzer\SupplierProducts\Console\Command\FetchCommand">
+        <arguments>
+            <argument name="provider" xsi:type="object">Mindzer\SupplierProducts\Model\ProductProvider\Proxy</argument>
+            <argument name="client" xsi:type="object">Mindzer\SupplierProducts\Model\Api\Client\Proxy</argument>
+        </arguments>
+    </type>
+</config>

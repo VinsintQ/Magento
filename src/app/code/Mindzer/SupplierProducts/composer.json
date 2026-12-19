@@ -1,0 +1,19 @@
+{
+    "name": "mindzer/module-supplier-products",
+    "description": "Fetches the main supplier's product list from its API and shows it on the product view page (no catalog import).",
+    "type": "magento2-module",
+    "license": "proprietary",
+    "require": {
+        "php": "~8.2.0||~8.3.0||~8.4.0",
+        "magento/framework": "*",
+        "magento/module-catalog": "*",
+        "magento/module-config": "*",
+        "magento/module-page-cache": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {
+            "Mindzer\\SupplierProducts\\": ""
+        }
+    }
+}
