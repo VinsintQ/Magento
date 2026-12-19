@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!--
+            Plain Template block; the data comes from a view model required in the template.
+            It sits in `content`, OUTSIDE the product add-to-cart form, so its checkboxes are
+            never posted by the normal "Add to Cart" button.
+            `product.detail.page` is the Hyvä default product-page wrapper. If your child
+            theme renamed it, Magento simply appends the block to the end of `content`.
+        -->
+        <referenceContainer name="content">
+            <block name="mindzer.frequently.bought.together"
+                   template="Mindzer_FrequentlyBoughtTogether::product/frequently-bought-together.phtml"
+                   after="product.detail.page"
+                   ifconfig="catalog/mindzer_fbt/enabled"/>
+        </referenceContainer>
+    </body>
+</page>

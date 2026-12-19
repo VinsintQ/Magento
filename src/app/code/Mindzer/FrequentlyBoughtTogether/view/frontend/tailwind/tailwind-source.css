@@ -1,0 +1,2 @@
+/* Tailwind v4 Hyvä themes: tells the theme build to scan this module's templates. */
+@source "../templates/**/*.phtml";

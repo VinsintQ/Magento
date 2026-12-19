@@ -1,0 +1,285 @@
+<?php
+/**
+ * Frequently Bought Together — Hyvä (Alpine.js + Tailwind) implementation.
+ *
+ * No RequireJS, no KnockoutJS, no jQuery: the behaviour is a small Alpine component defined
+ * right below the markup. It is written for Alpine's CSP build: attribute expressions are
+ * only property names or method names, and the inline script is registered with $hyvaCsp.
+ */
+
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\CurrentProduct;
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+use Mindzer\FrequentlyBoughtTogether\ViewModel\FrequentlyBoughtTogether;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+/** @var HyvaCsp $hyvaCsp */
+
+/** @var CurrentProduct $currentProduct */
+$currentProduct = $viewModels->require(CurrentProduct::class);
+if (!$currentProduct->exists()) {
+    return;
+}
+$product = $currentProduct->get();
+
+/** @var FrequentlyBoughtTogether $fbt */
+$fbt = $viewModels->require(FrequentlyBoughtTogether::class);
+if (!$fbt->isAvailableFor($product)) {
+    return;
+}
+
+$main = $fbt->getMainItem($product);
+$items = $fbt->getItems($product);
+$initialTotal = $main['price'] + array_sum(array_column($items, 'price'));
+$initialCount = 1 + count($items);
+$productId = (int) $product->getId();
+?>
+<section id="mindzer-fbt"
+         class="card my-8"
+         aria-labelledby="mindzer-fbt-title"
+         x-data="initMindzerFbt"
+         data-config="<?= $escaper->escapeHtmlAttr($fbt->getJsConfig($product)) ?>"
+         @update-prices-<?= $productId ?>.window="onMainPriceUpdate"
+>
+    <h2 id="mindzer-fbt-title" class="text-2xl font-medium text-gray-900 mb-6">
+        <?= $escaper->escapeHtml(__('Frequently Bought Together')) ?>
+    </h2>
+
+    <ul class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        <?php /* The current product is always part of the bundle, so its box is ticked and locked. */ ?>
+        <li class="flex gap-3 items-start p-3 border border-primary rounded-md bg-gray-50">
+            <input type="checkbox" checked disabled
+                   class="mt-1 shrink-0"
+                   id="mindzer-fbt-main"
+                   aria-describedby="mindzer-fbt-main-note">
+            <img src="<?= $escaper->escapeUrl($main['image']) ?>"
+                 alt="<?= $escaper->escapeHtmlAttr($main['name']) ?>"
+                 class="w-16 h-16 object-contain shrink-0" width="64" height="64" loading="lazy">
+            <label for="mindzer-fbt-main" class="text-sm">
+                <span id="mindzer-fbt-main-note" class="block font-semibold">
+                    <?= $escaper->escapeHtml(__('This item:')) ?>
+                </span>
+                <span class="block"><?= $escaper->escapeHtml($main['name']) ?></span>
+                <span class="block font-semibold mt-1">
+                    <?= $escaper->escapeHtml($main['priceFormatted']) ?>
+                </span>
+            </label>
+        </li>
+
+        <?php foreach ($items as $item): ?>
+            <?php $inputId = 'mindzer-fbt-item-' . (int) $item['id']; ?>
+            <li class="flex gap-3 items-start p-3 border border-container rounded-md">
+                <input type="checkbox" checked
+                       class="mt-1 shrink-0"
+                       id="<?= $escaper->escapeHtmlAttr($inputId) ?>"
+                       value="<?= (int) $item['id'] ?>"
+                       data-fbt-item
+                       @change="onToggle">
+                <img src="<?= $escaper->escapeUrl($item['image']) ?>"
+                     alt="<?= $escaper->escapeHtmlAttr($item['name']) ?>"
+                     class="w-16 h-16 object-contain shrink-0" width="64" height="64" loading="lazy">
+                <div class="text-sm">
+                    <label for="<?= $escaper->escapeHtmlAttr($inputId) ?>" class="block cursor-pointer">
+                        <?= $escaper->escapeHtml($item['name']) ?>
+                    </label>
+                    <span class="block font-semibold mt-1">
+                        <?= $escaper->escapeHtml($item['priceFormatted']) ?>
+                    </span>
+                    <a href="<?= $escaper->escapeUrl($item['url']) ?>"
+                       class="text-xs underline text-gray-600 hover:text-primary">
+                        <?= $escaper->escapeHtml(__('View details')) ?>
+                    </a>
+                </div>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-6 pt-4 border-t border-container">
+        <p class="text-lg">
+            <?= $escaper->escapeHtml(__('Total price:')) ?>
+            <?php /* Server-rendered value first, so the total is right before Alpine starts. */ ?>
+            <strong class="text-xl" x-text="formattedTotal" aria-live="polite">
+                <?= $escaper->escapeHtml($fbt->formatPrice($initialTotal)) ?>
+            </strong>
+        </p>
+        <button type="button"
+                class="btn btn-primary justify-center"
+                @click="addToCart"
+                :disabled="isBusy"
+                :aria-busy="isBusy">
+            <span x-text="buttonLabel">
+                <?= $escaper->escapeHtml(__('Add all %1 to Cart', $initialCount)) ?>
+            </span>
+        </button>
+    </div>
+
+    <p class="mt-3 text-sm"
+       role="status"
+       x-show="statusMessage"
+       x-cloak
+       :class="statusClass"
+       x-text="statusMessage"></p>
+</section>
+
+<script>
+    function initMindzerFbt() {
+        return {
+            config: {prices: {}, labels: {}, messages: {}},
+            mainPrice: 0,
+            mainQty: 1,
+            selectedIds: [],
+            isBusy: false,
+            statusMessage: '',
+            statusType: '',
+
+            init() {
+                this.config = JSON.parse(this.$root.dataset.config);
+                this.mainPrice = Number(this.config.mainPrice) || 0;
+
+                // Start from what is actually ticked (browsers can restore checkbox state on back/forward).
+                this.selectedIds = Array.from(this.$root.querySelectorAll('input[data-fbt-item]'))
+                    .filter(input => input.checked)
+                    .map(input => input.value);
+
+                // Keep the total in step with the main product's quantity box.
+                const qtyInput = this.getMainForm()?.querySelector('[name="qty"]');
+                if (qtyInput) {
+                    const syncQty = () => { this.mainQty = Math.max(1, parseFloat(qtyInput.value) || 1); };
+                    syncQty();
+                    qtyInput.addEventListener('input', syncQty);
+                    qtyInput.addEventListener('change', syncQty);
+                }
+            },
+
+            // ---- Derived state (getters are allowed in Alpine's CSP build) ----
+
+            get total() {
+                const extras = this.selectedIds.reduce(
+                    (sum, id) => sum + (Number(this.config.prices[id]) || 0),
+                    0
+                );
+                return this.mainPrice * this.mainQty + extras;
+            },
+
+            get formattedTotal() {
+                return hyva.formatPrice(this.total);
+            },
+
+            get itemCount() {
+                return 1 + this.selectedIds.length;
+            },
+
+            get buttonLabel() {
+                if (this.isBusy) {
+                    return this.config.labels.adding;
+                }
+                return this.itemCount === 1
+                    ? this.config.labels.one
+                    : this.config.labels.many.replace('%1', this.itemCount);
+            },
+
+            get statusClass() {
+                return this.statusType === 'error' ? 'text-red-600' : 'text-green-700';
+            },
+
+            // ---- Event handlers ----
+
+            onToggle(event) {
+                const id = event.target.value;
+                const others = this.selectedIds.filter(selectedId => selectedId !== id);
+                this.selectedIds = event.target.checked ? [...others, id] : others;
+                this.statusMessage = '';
+            },
+
+            // Hyvä dispatches update-prices-{productId} when a configurable/custom option changes the price.
+            onMainPriceUpdate(event) {
+                const amount = event.detail?.finalPrice?.amount;
+                if (typeof amount === 'number' && !Number.isNaN(amount)) {
+                    this.mainPrice = amount;
+                }
+            },
+
+            getMainForm() {
+                return document.getElementById('product_addtocart_form');
+            },
+
+            showStatus(message, type) {
+                this.statusMessage = message;
+                this.statusType = type;
+            },
+
+            async addToCart() {
+                if (this.isBusy) {
+                    return;
+                }
+
+                const form = this.getMainForm();
+
+                // The main product may need options (size, colour...). Use the browser's own
+                // validation on the real product form rather than duplicating its rules.
+                if (form && !form.reportValidity()) {
+                    this.showStatus(this.config.messages.chooseOptions, 'error');
+                    return;
+                }
+
+                // Re-use the main product form as-is: product id, qty, super_attribute[], options[]...
+                const formData = form ? new FormData(form) : new FormData();
+                if (!form) {
+                    formData.set('product', this.config.mainProductId);
+                    formData.set('qty', '1');
+                }
+                formData.set('form_key', hyva.getFormKey());
+                // Core Magento\Checkout\Controller\Cart\Add adds these ids in the same request.
+                formData.set('related_product', this.selectedIds.join(','));
+
+                const addedCount = this.itemCount;
+                this.isBusy = true;
+                this.statusMessage = '';
+
+                try {
+                    const response = await fetch(form ? form.action : this.config.addUrl, {
+                        method: 'POST',
+                        body: formData,
+                        // Makes $request->isAjax() true, so the controller answers with JSON.
+                        headers: {'X-Requested-With': 'XMLHttpRequest'},
+                    });
+                    const result = await response.json();
+
+                    // Same contract as Luma's catalog-add-to-cart.js: a backUrl means Magento wants
+                    // the shopper somewhere else (an error was stored in the session, or the store
+                    // is set to "redirect to cart after adding").
+                    if (result.backUrl) {
+                        window.location.href = result.backUrl;
+                        return;
+                    }
+
+                    // Hyvä: re-fetch private content (customer sections). The header cart count
+                    // and the mini cart drawer listen for the result and re-render: no page reload.
+                    window.dispatchEvent(new CustomEvent('reload-customer-section-data'));
+                    window.dispatchEvent(new CustomEvent('toggle-cart', {detail: {isOpen: true}}));
+
+                    this.showStatus(
+                        addedCount === 1
+                            ? this.config.messages.addedOne
+                            : this.config.messages.added.replace('%1', addedCount),
+                        'success'
+                    );
+                } catch (error) {
+                    // Non-JSON answer (e.g. expired form key redirect) or network failure.
+                    this.showStatus(this.config.messages.error, 'error');
+                } finally {
+                    this.isBusy = false;
+                }
+            },
+        };
+    }
+
+    window.addEventListener('alpine:init', () => Alpine.data('initMindzerFbt', initMindzerFbt), {once: true});
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>

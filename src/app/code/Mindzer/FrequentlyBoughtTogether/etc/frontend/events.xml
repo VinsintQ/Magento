@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <!-- Registers this module with Hyvä so `bin/magento hyva:config:generate` adds it to
+         app/etc/hyva-themes.json and the theme's Tailwind build scans our templates. -->
+    <event name="hyva_config_generate_before">
+        <observer name="mindzer_fbt_register_hyva_module"
+                  instance="Mindzer\FrequentlyBoughtTogether\Observer\RegisterModuleForHyvaConfig"/>
+    </event>
+</config>
