@@ -13,7 +13,7 @@
             <block name="mindzer.frequently.bought.together"
                    template="Mindzer_FrequentlyBoughtTogether::product/frequently-bought-together.phtml"
                    after="product.detail.page"
-                   ifconfig="catalog/mindzer_fbt/enabled"/>
+                   />
         </referenceContainer>
     </body>
 </page>

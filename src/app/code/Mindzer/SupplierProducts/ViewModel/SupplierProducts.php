@@ -44,9 +44,7 @@ class SupplierProducts implements ArgumentInterface
         return $this->urlBuilder->getUrl('supplier-products/products');
     }
 
-    /**
-     * Fetches the products from the API now and returns them ready to display, as JSON-friendly data.
-     */
+    
     public function getProductsData(): array
     {
         $products = $this->provider->getProducts();
@@ -68,9 +66,7 @@ class SupplierProducts implements ArgumentInterface
         ];
     }
 
-    /**
-     * Name in the store view's language (en_US -> "en", ar_BH -> "ar"), falling back to English.
-     */
+    
     public function getName(SupplierProduct $product): string
     {
         return $product->getName(strtolower(substr((string)$this->localeResolver->getLocale(), 0, 2)));

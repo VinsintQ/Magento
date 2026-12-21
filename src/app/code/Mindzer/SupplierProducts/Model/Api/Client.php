@@ -7,9 +7,7 @@ use Magento\Framework\HTTP\Client\CurlFactory;
 use Magento\Framework\Serialize\Serializer\Json;
 use Mindzer\SupplierProducts\Model\Config;
 
-/**
- * Thin HTTP layer: one authenticated GET, returns the decoded JSON body.
- */
+
 class Client
 {
     private const MAX_ERROR_BODY = 300;

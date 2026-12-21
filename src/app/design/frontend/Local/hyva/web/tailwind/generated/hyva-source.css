@@ -7,6 +7,9 @@
  */
 
 @source "../../../../../../../../vendor/hyva-themes/magento2-theme-module/src";
+@source "../../../../../../../code/Mindzer/FrequentlyBoughtTogether";
+@source "../../../../../../../../vendor/hyva-themes/magento2-default-theme";
 
+@import "../../../../../../../code/Mindzer/FrequentlyBoughtTogether/view/frontend/tailwind/tailwind-source.css";
 
 

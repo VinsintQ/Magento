@@ -204,7 +204,7 @@ Completed the required Magento upgrade, dependency injection compilation, and ca
 
 
 
-Instead, created a child theme that inherits from `Hyva/default`.
+ created a child theme that inherits from `Hyva/default`.
 
 ### Steps Performed
 
@@ -284,7 +284,7 @@ Exception #0 (ReflectionException): Class "Mindzer\GiftMessagePlus\Model\GiftCon
 
 the class in the file is named Config, but something is asking Magento for GiftConfig
 
-the i Find everything that references GiftConfig
+then i Find everything that references GiftConfig
 
 grep -rn "GiftConfig" src/app/code/Mindzer/GiftMessagePlus
 
@@ -307,7 +307,8 @@ then to find other problems
 bin/clinotty grep -i "mindzer\|giftmessage" var/log/system.log
 
 
- main.INFO: Broken reference: the 'mindzer.gift.form' element cannot be added as child to 'product.info.gift.options', because the latter doesn't exist [] []
+ main.INFO: Broken reference: the 'mindzer.gift.form' element cannot be added as child to 'product.info.gift.options', because the 
+ 'product.info.gift.options' does not exist
 
  Step 1: Find the layout file that uses it
 
@@ -388,4 +389,8 @@ The module sends GET /v1/products with the token and private key in the Token an
 
 The block sits at the bottom of every product page and is built with Hyvä and Tailwind. It shows each product's name and current price.
 
-A command-line tool, bin/magento mindzer:supplier-products:fetch, shows the raw API response (with --raw) so i dont need the make assumption about the data 
+A command-line tool curl -i "https://supplier-api.mindzerdev.click/v1/products" \
+  -H "Token: YOUR_TOKEN" \
+  -H "Private-Key: YOUR_PRIVATE_KEY"
+  used to view the response 
+  so i dont need the make assumption about the data 
