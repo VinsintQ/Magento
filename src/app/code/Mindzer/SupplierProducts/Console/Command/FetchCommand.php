@@ -12,10 +12,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
-/**
- * bin/magento mindzer:supplier-products:fetch         fetch now, refresh the cache, print the list
- * bin/magento mindzer:supplier-products:fetch --raw   print the raw JSON of the first page
- */
+
 class FetchCommand extends Command
 {
     public function __construct(
