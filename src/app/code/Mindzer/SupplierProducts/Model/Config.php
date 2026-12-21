@@ -19,7 +19,6 @@ class Config
     private const XML_PATH_TOKEN_HEADER = 'mindzer_supplier_products/api/token_header';
     private const XML_PATH_PRIVATE_KEY_HEADER = 'mindzer_supplier_products/api/private_key_header';
     private const XML_PATH_TIMEOUT = 'mindzer_supplier_products/api/timeout';
-    private const XML_PATH_CACHE_LIFETIME = 'mindzer_supplier_products/api/cache_lifetime';
     private const XML_PATH_TITLE = 'mindzer_supplier_products/display/title';
 
     public function __construct(
@@ -74,29 +73,9 @@ class Config
         return max(1, (int)$this->scopeConfig->getValue(self::XML_PATH_TIMEOUT));
     }
 
-    public function getCacheLifetime(): int
-    {
-        return max(60, (int)$this->scopeConfig->getValue(self::XML_PATH_CACHE_LIFETIME));
-    }
-
     public function getTitle(?int $storeId = null): string
     {
         return trim((string)$this->scopeConfig->getValue(self::XML_PATH_TITLE, ScopeInterface::SCOPE_STORE, $storeId));
-    }
-
-    /**
-     * Fingerprint of everything that changes the API response, used in cache keys so that
-     * new credentials or a new URL never serve products cached under the old ones.
-     */
-    public function getFingerprint(): string
-    {
-        return sha1(implode('|', [
-            $this->getApiUrl(),
-            $this->getTokenHeader(),
-            $this->getToken(),
-            $this->getPrivateKeyHeader(),
-            $this->getPrivateKey(),
-        ]));
     }
 
     /**

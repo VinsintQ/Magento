@@ -12,7 +12,10 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
-
+/**
+ * bin/magento mindzer:supplier-products:fetch         fetch now and print the list
+ * bin/magento mindzer:supplier-products:fetch --raw   print the raw JSON of the first page
+ */
 class FetchCommand extends Command
 {
     public function __construct(
@@ -26,7 +29,7 @@ class FetchCommand extends Command
     protected function configure(): void
     {
         $this->setName('mindzer:supplier-products:fetch')
-            ->setDescription('Fetch products from the supplier API, refresh the cache and list them')
+            ->setDescription('Fetch products from the supplier API and list them')
             ->addOption('raw', null, InputOption::VALUE_NONE, 'Print the raw JSON of the first page instead');
     }
 
@@ -46,7 +49,7 @@ class FetchCommand extends Command
                 return Command::SUCCESS;
             }
 
-            $products = $this->provider->refresh();
+            $products = $this->provider->fetchAll();
         } catch (\Throwable $e) {
             $output->writeln('<error>' . $e->getMessage() . '</error>');
 
@@ -67,7 +70,7 @@ class FetchCommand extends Command
             ]);
         }
         $table->render();
-        $output->writeln(sprintf('<info>%d products cached. Details: var/log/mindzer_supplier_products.log</info>', count($products)));
+        $output->writeln(sprintf('<info>%d products fetched. Details: var/log/mindzer_supplier_products.log</info>', count($products)));
 
         return Command::SUCCESS;
     }

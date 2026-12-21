@@ -7,8 +7,7 @@ namespace Mindzer\SupplierProducts\Model;
  * One product as delivered by the supplier API, after normalisation.
  * Not a Magento catalog product: it is never saved to the database.
  *
- * Time-dependent values (is the special price active?) are worked out when the page is
- * rendered, not when the API is called, so a cached list never shows an expired sale.
+ * Whether the special price is active is worked out against the current time.
  */
 final class SupplierProduct
 {
@@ -104,37 +103,5 @@ final class SupplierProduct
     public function getTaxRate(): ?float
     {
         return $this->taxRate;
-    }
-
-    public function toArray(): array
-    {
-        return [
-            'sku' => $this->sku,
-            'names' => $this->names,
-            'price' => $this->price,
-            'currency' => $this->currency,
-            'special_price' => $this->specialPrice,
-            'special_from' => $this->specialFrom,
-            'special_to' => $this->specialTo,
-            'in_stock' => $this->inStock,
-            'tax_rate' => $this->taxRate,
-        ];
-    }
-
-    public static function fromArray(array $data): self
-    {
-        $names = $data['names'] ?? (isset($data['name']) ? ['default' => (string)$data['name']] : []);
-
-        return new self(
-            isset($data['sku']) ? (string)$data['sku'] : null,
-            is_array($names) ? array_map('strval', $names) : [],
-            isset($data['price']) ? (float)$data['price'] : null,
-            isset($data['currency']) ? (string)$data['currency'] : null,
-            isset($data['special_price']) ? (float)$data['special_price'] : null,
-            isset($data['special_from']) ? (int)$data['special_from'] : null,
-            isset($data['special_to']) ? (int)$data['special_to'] : null,
-            isset($data['in_stock']) ? (bool)$data['in_stock'] : null,
-            isset($data['tax_rate']) ? (float)$data['tax_rate'] : null
-        );
     }
 }

@@ -10,7 +10,6 @@
                 <token_header>Token</token_header>
                 <private_key_header>Private-Key</private_key_header>
                 <timeout>10</timeout>
-                <cache_lifetime>900</cache_lifetime>
             </api>
             <display>
                 <title>Products from our supplier</title>

@@ -5,7 +5,20 @@ namespace Mindzer\SupplierProducts\Model\Api;
 
 use Mindzer\SupplierProducts\Model\SupplierProduct;
 
-
+/**
+ * Turns the supplier's JSON into SupplierProduct objects.
+ *
+ * The API's response format is not documented, so this class accepts the usual shapes
+ * instead of hard-coding one:
+ *  - a bare list: [ {...}, {...} ]
+ *  - a wrapped list: { "products"|"data"|"items"|"results": [ ... ] }, also nested one level
+ *  - JSON:API items: { "id": .., "attributes": { "name": .., "price": .. } }
+ *  - prices as numbers, numeric strings ("19.99", "1.299,00", "$19.99"),
+ *    objects ({ "amount": 19.99, "currency": "USD" }) or cents ("price_cents": 1999)
+ *  - pagination via a "next" link or page counters (current_page / last_page, page / total_pages)
+ *
+ * No Magento dependencies, so it can be unit tested in isolation.
+ */
 class ResponseParser
 {
     private const LIST_KEYS = ['products', 'data', 'items', 'results', 'records', 'rows'];

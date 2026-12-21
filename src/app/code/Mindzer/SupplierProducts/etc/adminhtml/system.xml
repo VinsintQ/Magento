@@ -14,7 +14,7 @@
 
             <group id="api" translate="label comment" sortOrder="10" showInDefault="1">
                 <label>Supplier API</label>
-                <comment>Saving this section clears the cached supplier products, so the next page view or cron run fetches them again.</comment>
+                <comment>Products are fetched from this API every time a product page is viewed. Nothing is cached or imported.</comment>
                 <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1">
                     <label>Enabled</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
@@ -49,12 +49,6 @@
                 </field>
                 <field id="timeout" translate="label comment" type="text" sortOrder="70" showInDefault="1">
                     <label>Request Timeout (seconds)</label>
-                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
-                    <depends><field id="enabled">1</field></depends>
-                </field>
-                <field id="cache_lifetime" translate="label comment" type="text" sortOrder="80" showInDefault="1">
-                    <label>Cache Lifetime (seconds)</label>
-                    <comment>How long fetched products are reused before the API is called again. A cron job refreshes them every 15 minutes.</comment>
                     <validate>required-entry validate-digits validate-greater-than-zero</validate>
                     <depends><field id="enabled">1</field></depends>
                 </field>

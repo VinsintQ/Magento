@@ -385,7 +385,7 @@ How the supplier products API is handled
 Settings. The API URL, token and private key are set in the admin under Stores > Configuration > Mindzer > Supplier Products
 
 The module sends GET /v1/products with the token and private key in the Token and Private-Key headers.
-The products are never saved to the Magento catalog. They're stored only in a dedicated cache
+
 The block sits at the bottom of every product page and is built with Hyvä and Tailwind. It shows each product's name and current price.
 
 A command-line tool, bin/magento mindzer:supplier-products:fetch, shows the raw API response (with --raw) so i dont need the make assumption about the data 

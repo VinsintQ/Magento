@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Mindzer\SupplierProducts\ViewModel;
 
 use Magento\Framework\Locale\ResolverInterface;
+use Magento\Framework\UrlInterface;
 use Magento\Framework\Pricing\PriceCurrencyInterface;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Magento\Store\Model\StoreManagerInterface;
@@ -20,6 +21,7 @@ class SupplierProducts implements ArgumentInterface
         private readonly PriceCurrencyInterface $priceCurrency,
         private readonly StoreManagerInterface $storeManager,
         private readonly ResolverInterface $localeResolver,
+        private readonly UrlInterface $urlBuilder,
         private readonly LoggerInterface $logger
     ) {
     }
@@ -35,11 +37,35 @@ class SupplierProducts implements ArgumentInterface
     }
 
     /**
-     * @return SupplierProduct[]
+     * URL the product page calls to load the list (served by Controller\Products\Index, never cached).
      */
-    public function getProducts(): array
+    public function getProductsUrl(): string
     {
-        return $this->provider->getProducts();
+        return $this->urlBuilder->getUrl('supplier-products/products');
+    }
+
+    /**
+     * Fetches the products from the API now and returns them ready to display, as JSON-friendly data.
+     */
+    public function getProductsData(): array
+    {
+        $products = $this->provider->getProducts();
+        $rows = [];
+        foreach ($products as $product) {
+            $onSale = $product->isSpecialActive();
+            $rows[] = [
+                'name' => $this->getName($product),
+                'price' => $this->formatPrice($product->getFinalPrice(), $product),
+                'regularPrice' => $onSale ? $this->formatPrice($product->getPrice(), $product) : null,
+                'onSale' => $onSale,
+                'outOfStock' => $product->isInStock() === false,
+            ];
+        }
+
+        return [
+            'taxNote' => $this->getTaxNote($products),
+            'products' => $rows,
+        ];
     }
 
     /**
